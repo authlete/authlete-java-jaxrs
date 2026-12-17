@@ -51,6 +51,8 @@ import com.authlete.common.dto.BackchannelAuthenticationIssueRequest;
 import com.authlete.common.dto.BackchannelAuthenticationIssueResponse;
 import com.authlete.common.dto.BackchannelAuthenticationRequest;
 import com.authlete.common.dto.BackchannelAuthenticationResponse;
+import com.authlete.common.dto.BackchannelLogoutTokenRequest;
+import com.authlete.common.dto.BackchannelLogoutTokenResponse;
 import com.authlete.common.dto.Client;
 import com.authlete.common.dto.ClientAuthorizationDeleteRequest;
 import com.authlete.common.dto.ClientAuthorizationGetListRequest;
@@ -152,6 +154,7 @@ import com.authlete.common.types.TokenStatus;
 public class AuthleteApiImplV3 extends AuthleteApiJaxrsImpl
 {
     private static final String ATTESTATION_CHALLENGE_API_PATH                = "/api/%d/attestation/challenge";
+    private static final String BACKCHANNEL_LOGOUT_TOKEN_API_PATH             = "/api/%d/backchannel/logout/token";
     private static final String AUTH_AUTHORIZATION_API_PATH                   = "/api/%d/auth/authorization";
     private static final String AUTH_AUTHORIZATION_FAIL_API_PATH              = "/api/%d/auth/authorization/fail";
     private static final String AUTH_AUTHORIZATION_ISSUE_API_PATH             = "/api/%d/auth/authorization/issue";
@@ -176,6 +179,7 @@ public class AuthleteApiImplV3 extends AuthleteApiJaxrsImpl
     private static final String SERVICE_GET_API_PATH                          = "/api/%d/service/get";
     private static final String SERVICE_GET_LIST_API_PATH                     = "/api/service/get/list";
     private static final String SERVICE_JWKS_GET_API_PATH                     = "/api/%d/service/jwks/get";
+    private static final String SERVICE_JWKS_API_PATH                         = "/api/%d/jwks";
     private static final String SERVICE_UPDATE_API_PATH                       = "/api/%d/service/update";
     private static final String CLIENT_CREATE_API_PATH                        = "/api/%d/client/create";
     private static final String CLIENT_REGISTRATION_API_PATH                  = "/api/%d/client/registration";
@@ -315,6 +319,12 @@ public class AuthleteApiImplV3 extends AuthleteApiJaxrsImpl
     }
 
 
+    private <TResponse> TResponse callPutApi(String path, Object request, Class<TResponse> responseClass, Options options)
+    {
+        return callPutApi(mAuth, path, request, responseClass, options);
+    }
+
+
     private static abstract class ApiCaller<TResponse> implements AuthleteApiCall<TResponse>
     {
         protected final String mPath;
@@ -417,6 +427,22 @@ public class AuthleteApiImplV3 extends AuthleteApiJaxrsImpl
         public TResponse call()
         {
             return callPostApi(mPath, mRequest, mResponseClass, mOptions);
+        }
+    }
+
+
+    private class PutApiCaller<TResponse> extends ApiCaller<TResponse>
+    {
+        PutApiCaller(Class<TResponse> responseClass, Object request, String format, Object... args)
+        {
+            super(responseClass, request, format, args);
+        }
+
+
+        @Override
+        public TResponse call()
+        {
+            return callPutApi(mPath, mRequest, mResponseClass, mOptions);
         }
     }
 
@@ -1783,6 +1809,44 @@ public class AuthleteApiImplV3 extends AuthleteApiJaxrsImpl
                 new PostApiCaller<AttestationChallengeResponse>(
                         AttestationChallengeResponse.class, request,
                         ATTESTATION_CHALLENGE_API_PATH, mServiceId)
+                .setOptions(options));
+    }
+
+
+    @Override
+    public BackchannelLogoutTokenResponse backchannelLogoutToken(
+            BackchannelLogoutTokenRequest request, Options options) throws AuthleteApiException
+    {
+        return executeApiCall(
+                new PostApiCaller<BackchannelLogoutTokenResponse>(
+                        BackchannelLogoutTokenResponse.class, request,
+                        BACKCHANNEL_LOGOUT_TOKEN_API_PATH, mServiceId)
+                .setOptions(options));
+    }
+
+
+    /**
+     * Call {@code PUT /api/{serviceId}/jwks} API.
+     */
+    @Override
+    public String updateServiceJwks(String jwks, Options options) throws AuthleteApiException
+    {
+        return executeApiCall(
+                new PutApiCaller<String>(
+                        String.class, jwks, SERVICE_JWKS_API_PATH, mServiceId)
+                .setOptions(options));
+    }
+
+
+    /**
+     * Call {@code DELETE /api/{serviceId}/jwks} API.
+     */
+    @Override
+    public void deleteServiceJwks(Options options) throws AuthleteApiException
+    {
+        executeApiCall(
+                new DeleteApiCaller(
+                        SERVICE_JWKS_API_PATH, mServiceId)
                 .setOptions(options));
     }
 }

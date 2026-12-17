@@ -491,6 +491,27 @@ public abstract class AuthleteApiJaxrsImpl implements AuthleteApi
     }
 
 
+    protected <TResponse> TResponse callPutApi(
+            String auth, String path, Object request, Class<TResponse> responseClass, Options options)
+    {
+        Builder builder = wrapWithDpop(getTarget()
+                .path(path)
+                .request(APPLICATION_JSON_TYPE), path, "PUT")
+                .header(AUTHORIZATION, auth);
+
+        setCustomRequestHeaders(builder, options);
+
+        Response httpResponse = builder.put(Entity.entity(request, JSON_UTF8_TYPE));
+
+        if (httpResponse.getStatusInfo().getFamily() != Response.Status.Family.SUCCESSFUL)
+        {
+            throw new WebApplicationException(httpResponse);
+        }
+
+        return httpResponse.readEntity(responseClass);
+    }
+
+
     public ClientBuilder getJaxRsClientBuilder()
     {
         return jaxRsClientBuilder;

@@ -11,6 +11,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.ObjectOutputStream;
 import javax.ws.rs.client.Client;
 import javax.ws.rs.client.ClientBuilder;
+import javax.ws.rs.client.Entity;
 import javax.ws.rs.client.Invocation;
 import javax.ws.rs.client.WebTarget;
 import javax.ws.rs.core.MediaType;
@@ -18,6 +19,7 @@ import javax.ws.rs.core.MultivaluedHashMap;
 import javax.ws.rs.core.MultivaluedMap;
 import javax.ws.rs.core.Response;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -27,6 +29,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 
@@ -247,6 +250,38 @@ public class AuthleteApiJaxrsImplTest
         String result = h.api.getServiceJwks(new Options());
 
         assertNotNull(result);
+    }
+
+    @Test
+    public void testPutApiThrowsOn400()
+    {
+        TestHarness h = new TestHarness();
+        Response response = createErrorResponse(400);
+        doReturn(response).when(h.builder).put(any());
+
+        AuthleteApiException ex = assertThrows(
+                AuthleteApiException.class,
+                () -> h.api.updateServiceJwks("{\"keys\":[]}", new Options()));
+
+        assertEquals(400, ex.getStatusCode());
+    }
+
+    @Test
+    public void testPutApiSendsTheJwkSetAsIsAndSucceedsOn200()
+    {
+        String jwks = "{\"keys\":[{\"kty\":\"oct\",\"k\":\"c2VjcmV0\"}]}";
+
+        TestHarness h = new TestHarness();
+        Response response = createSuccessResponse();
+        doReturn("{\"keys\":[]}").when(response).readEntity(String.class);
+        doReturn(response).when(h.builder).put(any());
+
+        String result = h.api.updateServiceJwks(jwks, new Options());
+
+        ArgumentCaptor<Entity<?>> entity = ArgumentCaptor.forClass(Entity.class);
+        verify(h.builder).put(entity.capture());
+        assertEquals(jwks, entity.getValue().getEntity());
+        assertEquals("{\"keys\":[]}", result);
     }
 
     @Test
