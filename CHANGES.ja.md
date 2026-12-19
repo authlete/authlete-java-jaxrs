@@ -1,6 +1,17 @@
 変更点
 ======
 
+- `pom.xml`
+    * `com.authlete:authlete-java-common` を 4.39 から 4.55 へ更新
+    * `org.mockito:mockito-junit-jupiter` を 5.11.0 から 5.25.0 へ更新
+
+- `TokenRequestHandler`
+    * Workload Authorization Grant (WAG) サポート
+
+- `AuthleteApiImpl`, `AuthleteApiImplV3`
+    * `backchannelLogoutToken` メソッドを実装
+
+
 2.93 (2026-03-20)
 -----------------
 

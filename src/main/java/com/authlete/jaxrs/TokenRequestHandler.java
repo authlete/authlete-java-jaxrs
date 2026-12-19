@@ -707,6 +707,13 @@ public class TokenRequestHandler extends BaseHandler
                 return handleTokenExchange(response, headers);
 
             case JWT_BEARER:
+                // Workload Authorization Grant (WAG)
+                if (response.isWagUsed())
+                {
+                    // 200 OK
+                    return ResponseUtil.ok(content, headers);
+                }
+
                 // Process the token request which uses the grant type
                 // urn:ietf:params:oauth:grant-type:jwt-bearer (RFC 7523).
                 return handleJwtBearer(response, headers);
