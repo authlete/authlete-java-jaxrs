@@ -1,6 +1,17 @@
 CHANGES
 =======
 
+- `pom.xml`
+    * Update `com.authlete:authlete-java-common` from 4.39 to 4.55
+    * Update `org.mockito:mockito-junit-jupiter` from 5.11.0 to 5.25.0
+
+- `TokenRequestHandler`
+    * Support Workload Authorization Grant (WAG)
+
+- `AuthleteApiImpl`, `AuthleteApiImplV3`
+    * Implement the `backchannelLogoutToken` method
+
+
 2.93 (2026-03-20)
 -----------------
 
