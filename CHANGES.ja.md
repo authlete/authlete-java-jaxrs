@@ -1,6 +1,9 @@
 変更点
 ======
 
+2.95 (2026-12-19)
+-----------------
+
 - `pom.xml`
     * `com.authlete:authlete-java-common` を 4.39 から 4.55 へ更新
     * `org.mockito:mockito-junit-jupiter` を 5.11.0 から 5.25.0 へ更新

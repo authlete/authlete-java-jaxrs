@@ -1,6 +1,9 @@
 CHANGES
 =======
 
+2.95 (2026-12-19)
+-----------------
+
 - `pom.xml`
     * Update `com.authlete:authlete-java-common` from 4.39 to 4.55
     * Update `org.mockito:mockito-junit-jupiter` from 5.11.0 to 5.25.0
